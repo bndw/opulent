@@ -11,6 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.test.json && tsc -p renderer",
     "smoke": "node scripts/smoke.mjs",
+    "models": "node scripts/fetch-models.mjs",
     "start": "electron .",
     "dev:renderer": "vite",
     "dev:main": "tsc -w --preserveWatchOutput",
@@ -31,14 +32,18 @@
     ],
     "asar": true,
     "asarUnpack": [
-      "node_modules/better-sqlite3/prebuilds/*.node"
+      "node_modules/better-sqlite3/prebuilds/*.node",
+      "node_modules/sherpa-onnx-*/**"
     ],
     "mac": {
       "target": [
         "dmg",
         "zip"
       ],
-      "x64ArchFiles": "Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/darwin-*.node"
+      "x64ArchFiles": "Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/darwin-*.node",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Dictate messages instead of typing them."
+      }
     },
     "win": {
       "target": "nsis"
@@ -54,6 +59,7 @@
     "better-sqlite3": "13.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sherpa-onnx-node": "2.0.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
