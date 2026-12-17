@@ -61,14 +61,6 @@ export function Composer({
 
   useEffect(() => onBusy(phase !== 'idle'), [phase, onBusy])
   useEffect(() => () => recording.current?.cancel(), [])
-  // Coming to the window puts the cursor in the box, so typing just works.
-  useEffect(() => {
-    // A frame later, because the first focus of a window goes to its first
-    // control only after this event.
-    const focus = () => requestAnimationFrame(() => input.current?.focus())
-    window.addEventListener('focus', focus)
-    return () => window.removeEventListener('focus', focus)
-  }, [])
   useEffect(() => {
     if (phase === 'idle') input.current?.focus()
     // The text box is gone while listening; without this, keys go nowhere.

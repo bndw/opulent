@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Engine } from '../../../src/shared/stt'
 import { warmUp } from '../stt/recording'
 import { Composer, type Outgoing } from './composer'
+import { Results } from './results'
 import { Words } from './words'
 
 interface Message {
@@ -9,7 +10,7 @@ interface Message {
   text: string
   engine: Engine
   settling: boolean
-  /** How long the person looked at a spinner; only for dictated messages. */
+  /** From Send until the whole text was here; only for dictated messages. */
   waitMs?: number
 }
 
@@ -22,7 +23,9 @@ const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
 
 function caption({ engine, settling, waitMs }: Message): string | undefined {
   if (settling || waitMs === undefined) return undefined
-  return engine === 'live' ? 'No wait' : `Waited ${seconds(waitMs)}`
+  return engine === 'live'
+    ? `No wait, last words ${seconds(waitMs)} later`
+    : `Waited ${seconds(waitMs)}`
 }
 
 function Bubble({ message }: { message: Message }) {
@@ -69,6 +72,13 @@ export function Chat() {
 
   return (
     <div className="chat">
+      {/* First in the document, so a new window puts the cursor in the box. */}
+      <Composer
+        key={engine}
+        engine={engine}
+        onSend={(message) => void add(message)}
+        onBusy={setBusy}
+      />
       <header>
         <fieldset className="modes" disabled={busy}>
           <legend>Dictation</legend>
@@ -84,6 +94,7 @@ export function Chat() {
             </label>
           ))}
         </fieldset>
+        <Results />
       </header>
       <ol className="messages">
         {messages.length === 0 && (
@@ -94,12 +105,6 @@ export function Chat() {
         ))}
         <div ref={end} />
       </ol>
-      <Composer
-        key={engine}
-        engine={engine}
-        onSend={(message) => void add(message)}
-        onBusy={setBusy}
-      />
     </div>
   )
 }
