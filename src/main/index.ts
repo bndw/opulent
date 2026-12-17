@@ -1,11 +1,16 @@
-import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, session } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { lockToPage } from './app-page'
+import { Worker } from 'node:worker_threads'
+import { STT_EVENT_CHANNEL, type Engine } from '../shared/stt'
+import { appPageGuard, lockToPage } from './app-page'
 import { openDbClient, type DbClient } from './db/client'
 import { threadSpawner } from './db/spawn'
 import { registerDbIpc } from './ipc'
+import { allowMicrophone } from './mic'
+import { openSttClient } from './stt/client'
+import { registerSttIpc } from './stt/ipc'
 
 const isDev = !app.isPackaged
 const READER_THREADS = 2
@@ -18,8 +23,10 @@ let db: DbClient | undefined
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: 880,
+    height: 720,
+    minWidth: 420,
+    minHeight: 480,
     show: false,
     webPreferences: {
       contextIsolation: true,
@@ -47,6 +54,27 @@ function openDb(): Promise<DbClient> {
   })
 }
 
+function startStt() {
+  const modelsDir = path.join(
+    isDev ? app.getAppPath() : app.getPath('userData'),
+    'models'
+  )
+  const windows = () => BrowserWindow.getAllWindows()
+  const client = openSttClient(
+    (engine: Engine) =>
+      new Worker(path.join(__dirname, 'stt', 'worker.js'), {
+        workerData: { engine, modelsDir },
+      }),
+    (event) => {
+      for (const window of windows()) {
+        window.webContents.send(STT_EVENT_CHANNEL, event)
+      }
+    }
+  )
+  registerSttIpc(ipcMain, client, appPageGuard(windows, PAGE_URL))
+  allowMicrophone(session.defaultSession, PAGE_URL)
+}
+
 async function start() {
   try {
     db = await openDb()
@@ -62,6 +90,7 @@ async function start() {
     windows: () => BrowserWindow.getAllWindows(),
     pageUrl: PAGE_URL,
   })
+  startStt()
   createWindow()
   app.on(
     'activate',
