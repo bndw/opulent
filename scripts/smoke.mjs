@@ -132,7 +132,7 @@ try {
   for (let attempt = 0; ; attempt++) {
     const rendered = await evaluate(
       socket,
-      'Boolean(window.db && document.querySelector("form"))'
+      'location.hash = "accounts", Boolean(window.db && document.querySelector("[name=currency]"))'
     ).catch(() => false) // the page may still be navigating
     if (rendered) break
     if (attempt === 50) throw new Error('The app never rendered')

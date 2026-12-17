@@ -1,0 +1,393 @@
+@property --turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f7f5f1, #161514);
+  --raised: light-dark(#ffffff, #211f1d);
+  --ink: light-dark(#1d1a17, #f3efe9);
+  --soft: light-dark(#756e66, #a39b91);
+  --line: light-dark(#e4dfd7, #34302c);
+  --accent: light-dark(#e2492b, #ff7a59);
+  --accent-ink: light-dark(#ffffff, #23100a);
+  --spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.104 24%,
+    1.101,
+    1.077 29.5%,
+    1.02 35.6%,
+    0.995 41%,
+    0.987 47%,
+    1
+  );
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.5 ui-rounded,
+    'SF Pro Rounded',
+    system-ui,
+    sans-serif;
+}
+
+.chat {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.chat header {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modes {
+  display: flex;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: light-dark(#ebe7e0, #292623);
+}
+.modes legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.modes label {
+  padding: 4px 18px;
+  border-radius: 999px;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.modes label:has(:checked) {
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.modes label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+.modes input {
+  position: absolute;
+  opacity: 0;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  padding: 24px;
+  overflow-y: auto;
+  list-style: none;
+}
+/* Messages start at the bottom, next to the composer. */
+.messages > :first-child {
+  margin-top: auto;
+}
+.empty {
+  padding-bottom: 12px;
+  color: var(--soft);
+  text-align: center;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  transform-origin: bottom right;
+  animation: land 0.7s var(--spring) backwards;
+}
+.bubble {
+  max-width: 80%;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.message small {
+  margin: 4px 6px 0;
+  color: var(--soft);
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.message small[data-shown='true'] {
+  opacity: 1;
+}
+.pending {
+  display: inline-block;
+  width: 28px;
+  height: 8px;
+  border-radius: 4px;
+  background: currentColor;
+  animation: breathe 0.8s ease-in-out infinite alternate;
+}
+
+.composer-area {
+  padding: 8px 24px 28px;
+}
+.problem {
+  margin: 0 12px 10px;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.composer {
+  --level: 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 28px;
+  outline: none;
+  background: var(--raised);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 8px 30px rgb(0 0 0 / 0.07);
+  transition: box-shadow 0.3s;
+}
+
+/* The voice glow: a soft halo behind the box and a bright line on its edge.
+   Both swell with --level, which the composer sets from the microphone. */
+.composer::before,
+.composer::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--turn),
+    #ff5a36,
+    #ffb347,
+    #ff7eb6,
+    #ffd08a,
+    #ff5a36
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.composer::before {
+  inset: -6px;
+  filter: blur(22px);
+  transform: scale(
+    calc(1 + var(--level) * 0.025),
+    calc(1 + var(--level) * 0.22)
+  );
+}
+.composer::after {
+  inset: -2px;
+}
+.composer[data-engine='live'][data-phase='listening'] {
+  box-shadow: none;
+}
+.composer[data-engine='live'][data-phase='listening']::before {
+  opacity: calc(0.22 + var(--level) * 0.6);
+  animation: turn 7s linear infinite;
+  transition: none;
+}
+.composer[data-engine='live'][data-phase='listening']::after {
+  opacity: 1;
+  animation: turn 7s linear infinite;
+}
+.chat {
+  isolation: isolate;
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.field textarea,
+.live-text {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  max-height: 220px;
+  margin: 0;
+  padding: 8px 12px;
+  overflow-y: auto;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.field textarea {
+  field-sizing: content;
+  resize: none;
+}
+.field textarea::placeholder,
+.hint {
+  color: var(--soft);
+}
+.live-text {
+  cursor: text;
+}
+
+.word {
+  animation: appear 0.38s ease-out backwards;
+}
+
+.voice-caret {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 8px 1px 2px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(calc(0.7 + var(--level) * 0.9));
+}
+
+.waveform {
+  position: absolute;
+  inset: 4px 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 8px);
+  max-height: 32px;
+  margin: auto 0;
+  color: var(--ink);
+}
+.transcribing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--soft);
+  animation: breathe 0.8s ease-in-out infinite alternate;
+}
+
+.composer button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    opacity 0.2s,
+    transform 0.15s;
+}
+.composer button:hover:enabled {
+  background: light-dark(#f0ece5, #312d2a);
+}
+.composer button:active:enabled {
+  transform: scale(0.92);
+}
+.composer button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.composer button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.composer .quiet {
+  color: var(--soft);
+}
+.composer .mic.on {
+  color: var(--accent);
+}
+.composer .send:enabled,
+.composer .send:enabled:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.composer svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.94);
+  }
+}
+@keyframes turn {
+  to {
+    --turn: 360deg;
+  }
+}
+@keyframes breathe {
+  from {
+    opacity: 0.35;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .message,
+  .composer::before,
+  .composer::after {
+    animation: none !important;
+  }
+  .composer::before {
+    transform: none;
+  }
+}
