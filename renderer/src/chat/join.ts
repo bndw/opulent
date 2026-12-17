@@ -1,5 +1,6 @@
-/** Adds dictated words after what is already in the box. */
-export function join(before: string, dictated: string): string {
-  if (!before || !dictated || /\s$/.test(before)) return before + dictated
-  return `${before} ${dictated}`
+/** Puts `after` behind `before`, with a space unless punctuation follows. */
+export function join(before: string, after: string): string {
+  if (!before || !after || /\s$/.test(before) || /^[\s.,!?;:]/.test(after))
+    return before + after
+  return `${before} ${after}`
 }
