@@ -109,3 +109,7 @@ The live model is NVIDIA's
 [Nemotron Speech Streaming](https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b),
 under the NVIDIA Open Model License. Read that license before shipping the model
 in a product.
+
+## License
+
+MIT
