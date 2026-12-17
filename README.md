@@ -134,3 +134,14 @@ Common pitfalls & fixes
 ## License
 
 MIT
+
+## Dictation demo
+
+The app opens on a chat window that compares two ways to dictate: **Live**
+streams text into the box while you talk, **Today** records first and
+transcribes with Whisper after you press Send. The accounts page is at
+`#accounts`.
+
+Speech recognition runs on your machine. The two models take about 800 MB and
+are too large for git, so the first `pnpm dev` downloads them into `models/`.
+`pnpm models` does only that step. It needs `tar` with bzip2 support.

@@ -16,7 +16,7 @@
     "dev:renderer": "vite",
     "dev:main": "tsc -w --preserveWatchOutput",
     "electron": "wait-on tcp:5173 && electron .",
-    "dev": "concurrently -k \"pnpm:dev:renderer\" \"pnpm:dev:main\" \"pnpm:electron\"",
+    "dev": "pnpm models && concurrently -k \"pnpm:dev:renderer\" \"pnpm:dev:main\" \"pnpm:electron\"",
     "pack": "electron-builder --dir",
     "dist": "pnpm build && electron-builder"
   },
